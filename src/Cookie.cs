@@ -28,9 +28,28 @@ namespace HotCookie
             return max;
         }
 
+        /// <summary>How the dough would be doing on the hottest part right now.</summary>
+        static string Oven(float[] now)
+        {
+            float cpu = now[(int)M.cpu_temp_c], gpu = now[(int)M.gpu_temp_c];
+            bool useGpu = !(cpu >= gpu) && !float.IsNaN(gpu);
+            float t = useGpu ? gpu : cpu;
+            if (float.IsNaN(t)) return null;
+            string dough = t < 34 ? "The dough is still raw and a bit chilly."
+                         : t < 50 ? "The chocolate chips are melting, but the dough is raw."
+                         : t < 65 ? "The butter has melted and the dough is spreading. Messy."
+                         : t < 80 ? "The edges are drying out. Smells promising."
+                         : t < 90 ? "It's getting toasty. Still about half the heat a cookie needs."
+                         : "That's hot! Forget the cookies and check your cooling.";
+            return "Oven check: your " + (useGpu ? "GPU" : "CPU") + " is at " + t.ToString("0") + " °C. " + dough;
+        }
+
         public static string Next(Store store)
         {
             var facts = new List<string>();
+            float[] now = store.Latest();
+            string oven = now == null ? null : Oven(now);
+            if (oven != null) facts.Add(oven);
             facts.Add("How many browser cookies are on your PC? No idea. I never peek at your browser. The only cookie I can vouch for is me.");
 
             float cpu = Peak(store, M.cpu_temp_c), gpu = Peak(store, M.gpu_temp_c);
@@ -43,6 +62,14 @@ namespace HotCookie
             if (kwh >= 0.1)
                 facts.Add("Your CPU and GPU used about " + kwh.ToString("0.0") + " kWh in the last 24 hours. At roughly 1 kWh per oven batch, that's " +
                           (kwh < 0.95 ? "not quite one batch" : kwh < 1.5 ? "about one batch" : "about " + kwh.ToString("0") + " batches") + " of cookies.");
+
+            if (now != null)
+            {
+                float watts = (float.IsNaN(now[(int)M.cpu_w]) ? 0 : now[(int)M.cpu_w]) + (float.IsNaN(now[(int)M.gpu_w]) ? 0 : now[(int)M.gpu_w]);
+                if (watts >= 10)
+                    facts.Add("Your CPU and GPU are putting out " + watts.ToString("0") + " W of heat right now. A kitchen oven runs at around 2500 W, so your PC is " + (watts / 25).ToString("0") + "% of an oven.");
+            }
+            facts.Add("Recipe for cookies in your PC: preheat the GPU, add dough, wait forever, buy a new PC. Please just use the oven.");
 
             facts.Add("Web cookies were invented in 1994 by Lou Montulli at Netscape. They contain no chocolate.");
 
