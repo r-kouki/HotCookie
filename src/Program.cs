@@ -11,10 +11,10 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("ThermalLog")]
-[assembly: AssemblyProduct("ThermalLog")]
+[assembly: AssemblyTitle("HotCookie")]
+[assembly: AssemblyProduct("HotCookie")]
 
-namespace ThermalLog
+namespace HotCookie
 {
     static class Program
     {
@@ -34,7 +34,7 @@ namespace ThermalLog
                 return;
             }
 
-            string data = DefaultDataFolder(), id = "ThermalLog";
+            string data = DefaultDataFolder(), id = "HotCookie";
             int d = Array.IndexOf(args, "--data");
             if (d >= 0 && d + 1 < args.Length)
             {
@@ -54,7 +54,7 @@ namespace ThermalLog
                 try { store = new Store(data); }
                 catch (Exception e)
                 {
-                    MessageBox.Show("Can't open the log folder:\n" + data + "\n\n" + e.Message, "ThermalLog");
+                    MessageBox.Show("Can't open the log folder:\n" + data + "\n\n" + e.Message, "HotCookie");
                     return;
                 }
                 var recorder = new Recorder(store);
@@ -81,7 +81,7 @@ namespace ThermalLog
             string here = AppDomain.CurrentDomain.BaseDirectory;
             string programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + "\\";
             return here.StartsWith(programs, StringComparison.OrdinalIgnoreCase)
-                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ThermalLog", "data")
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HotCookie", "data")
                 : Path.Combine(here, "data");
         }
 
@@ -101,7 +101,8 @@ namespace ThermalLog
     /// <summary>Start with Windows: a Run entry normally, a scheduled task when admin rights are needed.</summary>
     static class Autostart
     {
-        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "ThermalLog";
+        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "HotCookie";
+        const string OldName = "ThermalLog"; // what version 1.0.0 was called
 
         static int SchTasks(string args)
         {
@@ -123,10 +124,12 @@ namespace ThermalLog
         {
             using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
             {
-                if (k.GetValue(Name) != null) k.DeleteValue(Name);
-                bool hasTask = SchTasks("/query /tn " + Name) == 0;
-                if (hasTask && SchTasks("/delete /f /tn " + Name) != 0)
-                    throw new InvalidOperationException("Autostart was set up as administrator. Run ThermalLog as administrator to change it.");
+                foreach (string n in new[] { Name, OldName })
+                {
+                    k.DeleteValue(n, false);
+                    if (SchTasks("/query /tn " + n) == 0 && SchTasks("/delete /f /tn " + n) != 0)
+                        throw new InvalidOperationException("Autostart was set up as administrator. Run HotCookie as administrator to change it.");
+                }
                 if (!on) return;
                 if (!Sensors.IsAdmin) { k.SetValue(Name, "\"" + Application.ExecutablePath + "\" --tray"); return; }
             }
@@ -169,7 +172,7 @@ namespace ThermalLog
             float s;
             using (var g = Graphics.FromHwnd(IntPtr.Zero)) s = g.DpiX / 96f;
 
-            Text = "ThermalLog";
+            Text = "HotCookie";
             Font = new Font("Segoe UI", 9f);
             Icon = MakeIcon();
             StartPosition = FormStartPosition.CenterScreen;
@@ -208,9 +211,9 @@ namespace ThermalLog
             (age >= 3600 ? day : age >= 900 ? hour : quarter).Checked = true;
 
             var menu = new ContextMenuStrip();
-            menu.Items.Add("Open ThermalLog", null, delegate { Restore(); });
+            menu.Items.Add("Open HotCookie", null, delegate { Restore(); });
             menu.Items.Add("Stop logging and exit", null, delegate { exiting = true; Close(); });
-            tray = new NotifyIcon { Icon = Icon, Text = "ThermalLog", ContextMenuStrip = menu, Visible = true };
+            tray = new NotifyIcon { Icon = Icon, Text = "HotCookie", ContextMenuStrip = menu, Visible = true };
             tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Restore(); };
 
             timer = new System.Windows.Forms.Timer { Interval = 2000, Enabled = true };
@@ -238,7 +241,7 @@ namespace ThermalLog
         void Tick()
         {
             float[] v = store.Latest();
-            string tip = "ThermalLog";
+            string tip = "HotCookie";
             if (v != null)
             {
                 if (!float.IsNaN(v[(int)M.cpu_temp_c])) tip += "\nCPU " + v[(int)M.cpu_temp_c].ToString("0") + " °C";
@@ -259,11 +262,11 @@ namespace ThermalLog
         void Export()
         {
             double from = dash.From, to = dash.To;
-            using (var d = new SaveFileDialog { Filter = "CSV file|*.csv", FileName = "ThermalLog " + DateTime.Now.ToString("yyyy-MM-dd HHmm") + ".csv" })
+            using (var d = new SaveFileDialog { Filter = "CSV file|*.csv", FileName = "HotCookie " + DateTime.Now.ToString("yyyy-MM-dd HHmm") + ".csv" })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
-                try { int n = store.Export(d.FileName, from, to); MessageBox.Show(this, "Saved " + n.ToString("#,0") + " readings.", "ThermalLog"); }
-                catch (Exception e) { MessageBox.Show(this, "Couldn't save the file: " + e.Message, "ThermalLog"); }
+                try { int n = store.Export(d.FileName, from, to); MessageBox.Show(this, "Saved " + n.ToString("#,0") + " readings.", "HotCookie"); }
+                catch (Exception e) { MessageBox.Show(this, "Couldn't save the file: " + e.Message, "HotCookie"); }
             }
         }
 
@@ -273,7 +276,7 @@ namespace ThermalLog
             try { Autostart.Set(autostart.Checked); }
             catch (Exception e)
             {
-                MessageBox.Show(this, e.Message, "ThermalLog");
+                MessageBox.Show(this, e.Message, "HotCookie");
                 settingBox = true;
                 autostart.Checked = Autostart.Enabled;
                 settingBox = false;
@@ -311,7 +314,7 @@ namespace ThermalLog
             {
                 e.Cancel = true;
                 Hide();
-                if (!told) tray.ShowBalloonTip(4000, "Still logging", "ThermalLog keeps recording here. Right-click the icon to exit.", ToolTipIcon.Info);
+                if (!told) tray.ShowBalloonTip(4000, "Still logging", "HotCookie keeps recording here. Right-click the icon to exit.", ToolTipIcon.Info);
                 told = true;
             }
             base.OnFormClosing(e);

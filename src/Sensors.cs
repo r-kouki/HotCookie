@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using Microsoft.Win32.SafeHandles;
 
-namespace ThermalLog
+namespace HotCookie
 {
     /// <summary>Column order of the log. Names double as CSV headers.</summary>
     enum M

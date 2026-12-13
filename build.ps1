@@ -1,10 +1,10 @@
-# Builds dist\ThermalLog (portable app), its zip, and the installer.
+# Builds dist\HotCookie (portable app), its zip, and the installer.
 # Uses the C# compiler that ships with Windows; the only download is the sensor library, checked by hash.
 param([string]$Version = '1.0.0')
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$dist = "$root\dist"; $app = "$dist\ThermalLog"; $cache = "$root\.cache"
+$dist = "$root\dist"; $app = "$dist\HotCookie"; $cache = "$root\.cache"
 
 # Sensor library
 $lhmVersion = '0.9.6'
@@ -33,10 +33,10 @@ $info = "$cache\Version.cs"
 $refs = '/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:Microsoft.CSharp.dll',
         '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
 $common = '/nologo', '/optimize+', '/warn:4', '/target:winexe', '/platform:x64'
-& $csc $common $refs "/out:$app\ThermalLog.exe" "$root\src\*.cs" $info
+& $csc $common $refs "/out:$app\HotCookie.exe" "$root\src\*.cs" $info
 if ($LASTEXITCODE) { throw 'App build failed' }
 Compress-Archive "$app\*" "$dist\payload.zip"
-& $csc $common $refs "/win32manifest:$root\installer\setup.manifest" "/resource:$dist\payload.zip,payload.zip" "/out:$dist\ThermalLog-Setup.exe" "$root\installer\Setup.cs" $info
+& $csc $common $refs "/win32manifest:$root\installer\setup.manifest" "/resource:$dist\payload.zip,payload.zip" "/out:$dist\HotCookie-Setup.exe" "$root\installer\Setup.cs" $info
 if ($LASTEXITCODE) { throw 'Installer build failed' }
-Move-Item "$dist\payload.zip" "$dist\ThermalLog-portable.zip"
+Move-Item "$dist\payload.zip" "$dist\HotCookie-portable.zip"
 Get-ChildItem $dist -File | Get-FileHash | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" }

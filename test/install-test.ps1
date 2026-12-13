@@ -1,23 +1,23 @@
-# Installs, runs, upgrades and uninstalls ThermalLog. Needs administrator rights; meant for a throwaway machine.
+# Installs, runs, upgrades and uninstalls HotCookie. Needs administrator rights; meant for a throwaway machine.
 $ErrorActionPreference = 'Stop'
-$setup = "$PSScriptRoot\..\dist\ThermalLog-Setup.exe"
-$dir = "$env:ProgramFiles\ThermalLog"
-$data = "$env:LOCALAPPDATA\ThermalLog\data"
-$key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ThermalLog'
-$link = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\ThermalLog.lnk"
+$setup = "$PSScriptRoot\..\dist\HotCookie-Setup.exe"
+$dir = "$env:ProgramFiles\HotCookie"
+$data = "$env:LOCALAPPDATA\HotCookie\data"
+$key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\HotCookie'
+$link = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\HotCookie.lnk"
 function Check($what, $ok) { if ($ok) { "ok    $what" } else { throw "FAILED: $what" } }
 function Setup($file, $arguments) { (Start-Process $file $arguments -Wait -PassThru).ExitCode }
-function HasTask { [bool](Get-ScheduledTask ThermalLog -ErrorAction SilentlyContinue) }
+function HasTask { [bool](Get-ScheduledTask HotCookie -ErrorAction SilentlyContinue) }
 function Rows { (Get-ChildItem "$data\*.csv" -ErrorAction SilentlyContinue | Get-Content | Measure-Object -Line).Lines }
 
 Check 'install exits 0' ((Setup $setup '/S /autostart') -eq 0)
-Check 'app installed' (Test-Path "$dir\ThermalLog.exe")
+Check 'app installed' (Test-Path "$dir\HotCookie.exe")
 Check 'sensor library installed' (Test-Path "$dir\lib\LibreHardwareMonitorLib.dll")
 Check 'start menu shortcut' (Test-Path $link)
 Check 'listed in installed apps' (Test-Path $key)
-Check 'autostart task runs as administrator' ((Get-ScheduledTask ThermalLog).Principal.RunLevel -eq 'Highest')
+Check 'autostart task runs as administrator' ((Get-ScheduledTask HotCookie).Principal.RunLevel -eq 'Highest')
 
-$p = Start-Process "$dir\ThermalLog.exe" -PassThru
+$p = Start-Process "$dir\HotCookie.exe" -PassThru
 Start-Sleep 25
 Check 'app stays running' (-not $p.HasExited)
 Check 'window opened' ((Get-Process -Id $p.Id).MainWindowHandle -ne 0)
@@ -28,7 +28,7 @@ Check 'upgrade over a running copy exits 0' ((Setup $setup '/S') -eq 0)
 Check 'running copy was closed' $p.HasExited
 Check 'upgrade keeps autostart' (HasTask)
 
-$null = Start-Process "$dir\ThermalLog.exe" '--tray' -PassThru
+$null = Start-Process "$dir\HotCookie.exe" '--tray' -PassThru
 Start-Sleep 8
 Check 'uninstall exits 0' ((Setup "$dir\uninstall.exe" '/uninstall /S') -eq 0)
 Start-Sleep 10

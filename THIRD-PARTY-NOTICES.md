@@ -1,6 +1,6 @@
 # Third-party notices
 
-ThermalLog's downloads include these unmodified libraries in the `lib` folder. They come from the
+HotCookie's downloads include these unmodified libraries in the `lib` folder. They come from the
 [LibreHardwareMonitor v0.9.6 release](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/tag/v0.9.6).
 
 | Files | License | Source |

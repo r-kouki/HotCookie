@@ -7,16 +7,16 @@ using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("ThermalLog Setup")]
-[assembly: AssemblyProduct("ThermalLog")]
+[assembly: AssemblyTitle("HotCookie Setup")]
+[assembly: AssemblyProduct("HotCookie")]
 
 /// <summary>
-/// Installs to Program Files\ThermalLog, or removes it with /uninstall. Add /S for no windows.
-/// With /S, /autostart also makes ThermalLog start with Windows.
+/// Installs to Program Files\HotCookie, or removes it with /uninstall. Add /S for no windows.
+/// With /S, /autostart also makes HotCookie start with Windows.
 /// </summary>
 static class Setup
 {
-    const string Name = "ThermalLog", UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Name;
+    const string Name = "HotCookie", UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Name;
     static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Name);
     static readonly string Exe = Path.Combine(Dir, Name + ".exe");
     static readonly string Shortcut = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), Name + ".lnk");
@@ -32,9 +32,9 @@ static class Setup
         {
             if (remove)
             {
-                if (!silent && MessageBox.Show("Remove ThermalLog? Your recorded logs are kept.", Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 2;
+                if (!silent && MessageBox.Show("Remove HotCookie? Your recorded logs are kept.", Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 2;
                 Uninstall();
-                if (!silent) MessageBox.Show("ThermalLog was removed. Your logs are still in\n%LOCALAPPDATA%\\ThermalLog", Name);
+                if (!silent) MessageBox.Show("HotCookie was removed. Your logs are still in\n%LOCALAPPDATA%\\HotCookie", Name);
                 return 0;
             }
             if (silent) { Install(Has(args, "/autostart")); return 0; }
@@ -54,10 +54,10 @@ static class Setup
 
     static bool Ask(out bool autostart)
     {
-        using (var f = new Form { Text = "ThermalLog Setup", Font = new Font("Segoe UI", 9f), AutoScaleMode = AutoScaleMode.Font, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
+        using (var f = new Form { Text = "HotCookie Setup", Font = new Font("Segoe UI", 9f), AutoScaleMode = AutoScaleMode.Font, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
         {
             var rows = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, Padding = new Padding(16) };
-            rows.Controls.Add(new Label { Text = "Install ThermalLog", Font = new Font("Segoe UI Semibold", 13f), AutoSize = true, Margin = new Padding(3, 3, 3, 8) });
+            rows.Controls.Add(new Label { Text = "Install HotCookie", Font = new Font("Segoe UI Semibold", 13f), AutoSize = true, Margin = new Padding(3, 3, 3, 8) });
             rows.Controls.Add(new Label { Text = "Location: " + Dir, AutoSize = true, Margin = new Padding(3, 3, 3, 10) });
             var start = new CheckBox { Text = "Start with Windows (as administrator, which CPU temperature needs)", Checked = true, AutoSize = true, Margin = new Padding(3, 3, 3, 14) };
             rows.Controls.Add(start);
@@ -120,11 +120,11 @@ static class Setup
             k.SetValue("InstallLocation", Dir);
             k.SetValue("UninstallString", "\"" + uninstaller + "\" /uninstall");
             k.SetValue("QuietUninstallString", "\"" + uninstaller + "\" /uninstall /S");
-            k.SetValue("URLInfoAbout", "https://github.com/r-kouki/ThermalLog");
+            k.SetValue("URLInfoAbout", "https://github.com/r-kouki/HotCookie");
             k.SetValue("NoModify", 1);
             k.SetValue("NoRepair", 1);
         }
-        if (autostart && Run("--autostart-on") != 0) throw new InvalidOperationException("ThermalLog was installed, but starting with Windows could not be turned on.");
+        if (autostart && Run("--autostart-on") != 0) throw new InvalidOperationException("HotCookie was installed, but starting with Windows could not be turned on.");
     }
 
     static int Run(string arg)

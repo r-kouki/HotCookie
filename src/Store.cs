@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 
-namespace ThermalLog
+namespace HotCookie
 {
     /// <summary>One series reduced to time buckets, ready to draw.</summary>
     sealed class Series
