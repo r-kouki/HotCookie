@@ -1,0 +1,5 @@
+/data/
+/lib/
+/dist/
+/.cache/
+*.exe

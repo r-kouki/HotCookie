@@ -1,0 +1,47 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: powershell
+        run: |
+          $v = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          .\build.ps1 -Version $v
+      - name: Install, run and uninstall
+        shell: powershell
+        run: .\test\install-test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ThermalLog
+          path: |
+            dist/ThermalLog-Setup.exe
+            dist/ThermalLog-portable.zip
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ThermalLog
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Download **ThermalLog-Setup.exe** to install, or the zip for a portable copy. The files are not code-signed, so SmartScreen may warn you."
+            echo; echo '```'; sha256sum ThermalLog-Setup.exe ThermalLog-portable.zip; echo '```'
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" ThermalLog-Setup.exe ThermalLog-portable.zip --repo "$GITHUB_REPOSITORY" --title "ThermalLog ${GITHUB_REF_NAME#v}" --notes-file notes.md
