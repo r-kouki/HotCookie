@@ -44,4 +44,4 @@ jobs:
             echo "Download **HotCookie-Setup.exe** to install, or the zip for a portable copy. The files are not code-signed, so SmartScreen may warn you."
             echo; echo '```'; sha256sum HotCookie-Setup.exe HotCookie-portable.zip; echo '```'
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" HotCookie-Setup.exe HotCookie-portable.zip --repo "$GITHUB_REPOSITORY" --title "HotCookie ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" HotCookie-Setup.exe HotCookie-portable.zip --repo "$GITHUB_REPOSITORY" --title "🍪 HotCookie ${GITHUB_REF_NAME#v}" --notes-file notes.md

@@ -1,4 +1,4 @@
-# HotCookie
+# 🍪 HotCookie
 
 A small Windows app (first released as ThermalLog) that records your PC's temperatures and usage every 2 seconds and graphs up to 7 days of history.
 
@@ -37,6 +37,8 @@ Windows has no built-in way to read it. Install the [PawnIO driver](https://pawn
 - A gap in a graph means the PC was off, asleep, or HotCookie wasn't running.
 - Lines show the average. The shaded band shows the lowest and highest readings in that slice of time.
 - Logs are daily CSV files kept for 30 days, about 4 MB a day: in `%LOCALAPPDATA%\HotCookie\data` when installed, or `data` beside the portable app. Uninstalling keeps them.
+- There's a cookie in the toolbar. Click it.
+- It never reads your browser cookies, whatever the name suggests.
 - Nothing is sent anywhere. The app makes no network connections.
 - If you want it to start with Windows as administrator, prefer the installed version: its folder is protected, while any program can modify a portable copy.
 

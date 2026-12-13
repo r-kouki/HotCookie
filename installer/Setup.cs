@@ -54,7 +54,7 @@ static class Setup
 
     static bool Ask(out bool autostart)
     {
-        using (var f = new Form { Text = "HotCookie Setup", Font = new Font("Segoe UI", 9f), AutoScaleMode = AutoScaleMode.Font, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
+        using (var f = new Form { Text = "HotCookie Setup", Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location), Font = new Font("Segoe UI", 9f), AutoScaleMode = AutoScaleMode.Font, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink })
         {
             var rows = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, Padding = new Padding(16) };
             rows.Controls.Add(new Label { Text = "Install HotCookie", Font = new Font("Segoe UI Semibold", 13f), AutoSize = true, Margin = new Padding(3, 3, 3, 8) });

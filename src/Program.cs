@@ -162,6 +162,11 @@ namespace HotCookie
         readonly Button admin;
         readonly NotifyIcon tray;
         readonly System.Windows.Forms.Timer timer;
+        readonly CookieButton cookie;
+        readonly CookieRain rain;
+        readonly Label fact;
+        readonly System.Windows.Forms.Timer factTimer;
+        string typed = "";
         bool hidden, exiting, told, settingBox;
 
         public MainForm(Store store, Recorder recorder, bool startHidden)
@@ -174,7 +179,7 @@ namespace HotCookie
 
             Text = "HotCookie";
             Font = new Font("Segoe UI", 9f);
-            Icon = MakeIcon();
+            Icon = LoadIcon();
             StartPosition = FormStartPosition.CenterScreen;
             var screen = Screen.PrimaryScreen.WorkingArea;
             ClientSize = new Size((int)Math.Min(1280 * s, screen.Width * 0.92), (int)Math.Min(860 * s, screen.Height * 0.88));
@@ -203,6 +208,26 @@ namespace HotCookie
             bar.Controls.Add(autostart);
             status = new Label { AutoSize = true, Margin = new Padding((int)(14 * s), (int)(10 * s), 3, 3) };
             bar.Controls.Add(status);
+            cookie = new CookieButton(Icon) { Size = new Size((int)(36 * s), (int)(36 * s)), Margin = new Padding((int)(8 * s), 0, 3, 0) };
+            cookie.Click += delegate { EatCookie(); };
+            bar.Controls.Add(cookie);
+
+            fact = new Label { AutoSize = true, Visible = false, MaximumSize = new Size((int)(420 * s), 0), Padding = new Padding((int)(12 * s)), BorderStyle = BorderStyle.FixedSingle, Cursor = Cursors.Hand };
+            fact.Click += delegate { fact.Hide(); };
+            factTimer = new System.Windows.Forms.Timer { Interval = 12000 };
+            factTimer.Tick += delegate { factTimer.Stop(); fact.Hide(); };
+            rain = new CookieRain(dash, Icon);
+            dash.Overlay = rain.Paint;
+            Controls.Add(fact);
+
+            // Typing "cookie" anywhere in the window also makes it rain.
+            KeyPreview = true;
+            KeyPress += delegate(object o, KeyPressEventArgs e)
+            {
+                typed = (typed + char.ToLowerInvariant(e.KeyChar));
+                if (typed.Length > 6) typed = typed.Substring(typed.Length - 6);
+                if (typed == "cookie") { typed = ""; rain.Start(); }
+            };
 
             Controls.Add(dash);
             Controls.Add(bar);
@@ -213,7 +238,7 @@ namespace HotCookie
             var menu = new ContextMenuStrip();
             menu.Items.Add("Open HotCookie", null, delegate { Restore(); });
             menu.Items.Add("Stop logging and exit", null, delegate { exiting = true; Close(); });
-            tray = new NotifyIcon { Icon = Icon, Text = "HotCookie", ContextMenuStrip = menu, Visible = true };
+            tray = new NotifyIcon { Icon = new Icon(Icon, SystemInformation.SmallIconSize), Text = "HotCookie", ContextMenuStrip = menu, Visible = true };
             tray.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Restore(); };
 
             timer = new System.Windows.Forms.Timer { Interval = 2000, Enabled = true };
@@ -257,6 +282,19 @@ namespace HotCookie
             else if (double.IsNaN(first)) status.Text = "Starting…";
             else status.Text = "Logging every 2 s, history since " + Store.ToLocal(first).ToString("ddd d MMM, ") + Store.ToLocal(first).ToString("t");
             dash.Reload();
+        }
+
+        void EatCookie()
+        {
+            bool last = cookie.Bite();
+            if (last) rain.Start();
+            fact.Text = last ? "You ate the whole cookie! Fresh batch coming out of the oven…" : Trivia.Next(store);
+            int x = cookie.Right - fact.PreferredSize.Width;
+            fact.Location = new Point(Math.Max(bar.Padding.Left, Math.Min(x, ClientSize.Width - fact.PreferredSize.Width - bar.Padding.Left)), bar.Bottom);
+            fact.Show();
+            fact.BringToFront();
+            factTimer.Stop();
+            factTimer.Start();
         }
 
         void Export()
@@ -324,6 +362,8 @@ namespace HotCookie
         {
             SystemEvents.UserPreferenceChanged -= ThemeChanged;
             timer.Dispose();
+            factTimer.Dispose();
+            rain.Dispose();
             tray.Dispose();
             base.OnFormClosed(e);
             Application.ExitThread(); // also ends the app when the window was never shown
@@ -342,10 +382,13 @@ namespace HotCookie
             BackColor = bar.BackColor = t.Page;
             ForeColor = t.Text;
             status.ForeColor = t.Muted;
+            fact.BackColor = t.Card;
+            fact.ForeColor = t.Text;
             foreach (Control c in bar.Controls)
             {
                 var b = c as ButtonBase;
                 if (b == null || b == autostart) continue;
+                if (b == cookie) { b.BackColor = t.Page; b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = t.Page; continue; }
                 b.BackColor = t.Card;
                 b.ForeColor = t.Text;
                 b.FlatAppearance.BorderColor = t.Border;
@@ -357,20 +400,9 @@ namespace HotCookie
             dash.Invalidate();
         }
 
-        static Icon MakeIcon()
+        static Icon LoadIcon()
         {
-            using (var bmp = new Bitmap(32, 32))
-            {
-                using (var g = Graphics.FromImage(bmp))
-                using (var back = new SolidBrush(Theme.Dark.Blue))
-                using (var pen = new Pen(Color.White, 3.5f) { LineJoin = System.Drawing.Drawing2D.LineJoin.Round })
-                {
-                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                    g.FillEllipse(back, 0, 0, 31, 31);
-                    g.DrawLines(pen, new[] { new Point(5, 19), new Point(11, 19), new Point(15, 8), new Point(20, 24), new Point(23, 15), new Point(27, 15) });
-                }
-                return Icon.FromHandle(bmp.GetHicon());
-            }
+            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("cookie.ico")) return new Icon(s);
         }
 
         [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);

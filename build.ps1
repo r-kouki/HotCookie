@@ -32,8 +32,8 @@ $info = "$cache\Version.cs"
 "[assembly: System.Reflection.AssemblyVersion(""$Version.0"")]" | Set-Content $info
 $refs = '/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:Microsoft.CSharp.dll',
         '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
-$common = '/nologo', '/optimize+', '/warn:4', '/target:winexe', '/platform:x64'
-& $csc $common $refs "/out:$app\HotCookie.exe" "$root\src\*.cs" $info
+$common = '/nologo', '/optimize+', '/warn:4', '/target:winexe', '/platform:x64', "/win32icon:$root\installer\cookie.ico"
+& $csc $common $refs "/resource:$root\installer\cookie.ico,cookie.ico" "/out:$app\HotCookie.exe" "$root\src\*.cs" $info
 if ($LASTEXITCODE) { throw 'App build failed' }
 Compress-Archive "$app\*" "$dist\payload.zip"
 & $csc $common $refs "/win32manifest:$root\installer\setup.manifest" "/resource:$dist\payload.zip,payload.zip" "/out:$dist\HotCookie-Setup.exe" "$root\installer\Setup.cs" $info

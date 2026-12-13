@@ -61,6 +61,7 @@ namespace HotCookie
         readonly Chart[] charts;
         readonly Tile[] tiles;
         public Theme Theme = Theme.Dark;
+        public Action<Graphics> Overlay;
         double range = 24 * 3600, from, to;
         string rangeName = "24 h";
         float s = 1; // DPI scale
@@ -233,6 +234,7 @@ namespace HotCookie
             foreach (var t in tiles) PaintTile(g, t, now);
             foreach (var c in charts) PaintChart(g, c);
             if (hoverChart != null) PaintHover(g);
+            if (Overlay != null) Overlay(g);
         }
 
         void PaintCard(Graphics g, RectangleF r)
